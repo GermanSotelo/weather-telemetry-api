@@ -1,13 +1,13 @@
-# Weather Telemetry API
+#Weather Telemetry API
 
-# Description
+#Description
 
 Backend API built with FastAPI that combines real-time weather data with simulated telemetry (rainfall, temperature, solar radiation) to generate intelligent alerts.
 Designed to support agricultural decision-making.
 
 ---
 
-# Architecture Overview
+#Architecture Overview
 
 * FastAPI REST API
 * External API integration (OpenWeather)
@@ -20,7 +20,7 @@ Designed to support agricultural decision-making.
 
 ---
 
-# Technologies
+#Technologies
 
 * Python
 * FastAPI
@@ -77,3 +77,4 @@ http://127.0.0.1:8000/docs
 #Author
 
 German Sotelo
+
