@@ -268,7 +268,7 @@ def get_records(
         query += " AND humidity > ?"
         params.append(min_humidity)
 
-    # ⚠️ validación básica (importante)
+    # validación básica (importante)
     allowed_columns = ["id", "city", "temperature", "humidity", "rainfall"]
     if order_by not in allowed_columns: #Por id quiero que los ordene en caso que la opcion que escriba el usuario no exista, para proteger mi base que no se rompa
         order_by = "id"
