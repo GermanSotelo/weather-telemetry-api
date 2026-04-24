@@ -5,10 +5,20 @@ from pathlib import Path
 import requests
 import random
 import sqlite3
+from pydantic import BaseModel
 
 db_connection = sqlite3.connect("weather.db", check_same_thread=False)#creo un archivo llamado weather.db, mi base de datos
                                                                     
 db_cursor = db_connection.cursor()#Es la forma de empezar a comunicarme con la BD
+
+
+#este es  mi modelo para crear mi POST, datos que voy a ingresar desde mi endpoint
+class Record(BaseModel):
+    city: str
+    temperature: float
+    humidity: float
+    rainfall: float
+   
 
 #Creo una tabla sql
 db_cursor.execute("""
@@ -47,7 +57,8 @@ def root():
     return {"message": "API funcionando"}
 
 
-#-------------**************----------------------
+#---------------------------------------METODOS GET-----------------------------------
+
 @app.get("/weather/{city}")
 def get_weather(city: str):
     url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={API_KEY}&units=metric"
@@ -330,3 +341,66 @@ def get_alerts(city: str = None):
         })
 
     return results
+
+
+#-------------------------------------METODOS POST-----------------------------------------------------
+
+@app.post("/records")
+def create_record(record: Record):
+
+    db_cursor.execute("""
+    INSERT INTO records (city, temperature, humidity, rainfall)
+    VALUES (?, ?, ?, ?)
+    """, (
+        record.city,
+        record.temperature,
+        record.humidity,
+        record.rainfall
+    ))
+
+    db_connection.commit()
+
+    return {"message": "Record created successfully"}
+
+#-------------------------------------METODOS DELETE-----------------------------------------------------
+@app.delete("/records/{record_id}")
+def delete_record(record_id: int):
+
+    db_cursor.execute(
+        "DELETE FROM records WHERE id = ?",
+        (record_id,)
+    )
+
+    if db_cursor.rowcount == 0:
+        return {"error": "Record not found"}
+
+    db_connection.commit()
+
+    return {"message": f"Record {record_id} deleted"}
+    
+
+#-------------------------------------METODOS PUT-----------------------------------------------------
+@app.put("/records/{record_id}")
+def update_record(record_id: int, record: Record):
+
+    db_cursor.execute("""
+    UPDATE records
+    SET city = ?, temperature = ?, humidity = ?, rainfall = ?
+    WHERE id = ?
+    """, (
+        record.city,
+        record.temperature,
+        record.humidity,
+        record.rainfall,
+        record_id
+    ))
+
+    if db_cursor.rowcount == 0:
+        return {"error": "Record not found"}
+
+    db_connection.commit()
+
+    return {"message": f"Record {record_id} updated"}
+
+   
+
